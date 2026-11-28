@@ -76,16 +76,14 @@ function ProductDetail() {
         path = await upload({ data: form });
       }
       const specs = { ...(product.kind === "shirt" ? { size, color, print } : {}), notes };
-      const { error } = await supabase
-        .from("cart_items")
-        .insert({
-          user_id: user.id,
-          product_id: product.id,
-          quantity: qty,
-          variant_index: index,
-          specs,
-          design_path: path,
-        });
+      const { error } = await supabase.from("cart_items").insert({
+        user_id: user.id,
+        product_id: product.id,
+        quantity: qty,
+        variant_index: index,
+        specs,
+        design_path: path,
+      });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["cart"] });
       setAdded(true);
