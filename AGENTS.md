@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Application architecture
+
 - Keep public catalogue reads in a server function with a publishable client and TanStack Query loaders; SSR must never use privileged credentials for public data.
 - Keep signed-in pages under the client-only authenticated layout and admin checks in database policies/RPCs; a page guard alone is not authorization.
 - Keep pricing and order lifecycle transitions transactional in database RPCs; checkout must use current catalogue prices and pickup redemption must be atomic.

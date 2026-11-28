@@ -15,6 +15,13 @@
       "when": 1795815147104,
       "tag": "0001_catalog_admin_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795844357532,
+      "tag": "0002_secure_lifecycle_functions",
+      "breakpoints": true
     }
   ]
 }

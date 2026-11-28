@@ -12,10 +12,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AuthProvider } from '@/components/store/auth-context';
-import { StoreHeader, StoreFooter } from '@/components/store/shell';
-import { Toaster } from '@/components/ui/sonner';
-import { Button } from '@/components/ui/button';
+import { AuthProvider } from "@/components/store/auth-context";
+import { StoreHeader, StoreFooter } from "@/components/store/shell";
+import { Toaster } from "@/components/ui/sonner";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -86,7 +86,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Schizo ScreenPrinting" },
-      { name: "description", content: "Custom apparel dan merchandise dari Grobogan. Dibuat dengan karakter." },
+      {
+        name: "description",
+        content: "Custom apparel dan merchandise dari Grobogan. Dibuat dengan karakter.",
+      },
       { name: "author", content: "Schizo ScreenPrinting" },
       { property: "og:title", content: "Schizo ScreenPrinting" },
       { property: "og:description", content: "Custom apparel dan merchandise dari Grobogan." },
@@ -99,7 +102,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap' },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -127,7 +133,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider><StoreHeader /><main><Outlet /></main><StoreFooter /><Toaster /></AuthProvider>
+      <AuthProvider>
+        <StoreHeader />
+        <main>
+          <Outlet />
+        </main>
+        <StoreFooter />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
