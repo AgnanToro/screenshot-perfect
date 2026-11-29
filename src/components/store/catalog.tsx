@@ -45,8 +45,9 @@ export function ProductCard({ product, index = 1 }: { product: Product; index?: 
             <span>
               {product.price === null ? "Harga sesuai spesifikasi" : `Min. ${product.minimum} pcs`}
             </span>
-            {product.price !== null && <span>Estimasi {product.days} hari</span>}
+            {product.price !== null && <span>Estimasi 2–{product.days} hari</span>}
           </div>
+          {product.wholesale_price !== null && <p className="helper">Grosir {rupiah(product.wholesale_price)}/pcs · mulai 12 pcs</p>}
         </div>
       </Link>
     </article>

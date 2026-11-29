@@ -151,8 +151,10 @@ export type Database = {
           minimum: number
           name: string
           price: number | null
+          size_extra: number
           slug: string
           variants: Json
+          wholesale_price: number | null
         }
         Insert: {
           active?: boolean
@@ -165,8 +167,10 @@ export type Database = {
           minimum?: number
           name: string
           price?: number | null
+          size_extra?: number
           slug: string
           variants?: Json
+          wholesale_price?: number | null
         }
         Update: {
           active?: boolean
@@ -179,8 +183,10 @@ export type Database = {
           minimum?: number
           name?: string
           price?: number | null
+          size_extra?: number
           slug?: string
           variants?: Json
+          wholesale_price?: number | null
         }
         Relationships: []
       }

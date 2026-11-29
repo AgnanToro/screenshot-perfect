@@ -35,7 +35,7 @@ function CustomOrder() {
           <div>
             <h2 className="display">PROYEK BESAR ATAU IDE KHUSUS?</h2>
             <p>
-              Plastisol/Rubber, jasa desain, sablon kaos sendiri, dan order satuan — konsultasikan
+              Plastisol/Rubber, jasa desain, dan sablon kaos sendiri — konsultasikan
               penawaranmu.
             </p>
           </div>

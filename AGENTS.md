@@ -38,3 +38,4 @@ use the editor.
 - Keep pricing and order lifecycle transitions transactional in database RPCs; checkout must use current catalogue prices and pickup redemption must be atomic.
 - Keep private design/proof files in owner-prefixed storage paths and generated media as asset pointers; customer files must not be public.
 - Keep shared store models and validation in src/lib/store, reusable views in src/components/store, and visual styles/tokens in src/styles.css; this separates rules from presentation.
+- Store retail/wholesale prices and size surcharges on products, and calculate per cart line in both shared helpers and checkout RPC; server totals remain authoritative.

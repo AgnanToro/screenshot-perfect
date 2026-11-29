@@ -14,13 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { useStoreAuth } from "./auth-context";
 import { whatsappUrl } from "@/lib/store/model";
+import logo from "@/assets/logo.asset.json";
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Schizo ScreenPrinting beranda">
-      <span className="brand-title">
-        SCHIZO<span className="brand-star">✳</span>
-      </span>
-      <span className="brand-sub">SCREENPRINTING STUDIO</span>
+      <img className="brand-logo" src={logo.url} alt="Schizo Screen Printing" width={472} height={153} />
     </Link>
   );
 }

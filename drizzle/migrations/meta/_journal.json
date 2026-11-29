@@ -22,6 +22,13 @@
       "when": 1795844357532,
       "tag": "0002_secure_lifecycle_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795947915407,
+      "tag": "0003_quantity_pricing",
+      "breakpoints": true
     }
   ]
 }

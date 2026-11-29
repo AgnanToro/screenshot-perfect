@@ -63,19 +63,31 @@ export function itemsOf(value: Json): OrderItem[] {
   });
 }
 export function calculate(
-  product: Pick<Product, "price" | "minimum" | "variants">,
+  product: Pick<Product, "price" | "minimum" | "variants"> & Partial<Pick<Product, "wholesale_price" | "size_extra" | "kind">>,
   quantity: number,
   variantIndex: number,
+  size = "L",
 ) {
   if (product.price === null) throw new Error("Harga perlu dikonfirmasi admin");
   if (!Number.isInteger(quantity) || quantity < product.minimum || quantity > 10000)
     throw new Error(`Minimum order ${product.minimum} pcs`);
   const variants = variantsOf(product.variants);
   const variant = variants[variantIndex];
-  if (variants.length && !variant) throw new Error("Varian tidak valid");
-  const subtotal = product.price * quantity;
-  const extras = (variant?.price ?? 0) * quantity;
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || (variants.length ? !variant : variantIndex !== 0)) throw new Error("Varian tidak valid");
+  if (product.kind === "shirt" && !["S", "M", "L", "XL", "XXL", "XXXL"].includes(size)) throw new Error("Ukuran tidak valid");
+  const subtotal = unitPrice(product, quantity) * quantity;
+  const sizeExtra = product.kind === "shirt" && ["XXL", "XXXL"].includes(size) ? (product.size_extra ?? 0) : 0;
+  const extras = ((variant?.price ?? 0) + sizeExtra) * quantity;
   return { subtotal, extras, total: subtotal + extras };
+}
+export function unitPrice(product: { price: number | null; wholesale_price?: number | null }, quantity: number) {
+  return quantity >= 12 && product.wholesale_price != null ? product.wholesale_price : (product.price ?? 0);
+}
+export function productionEstimate(quantity: number, bulkDays = 7) {
+  if (quantity === 1) return "2–3";
+  if (quantity <= 5) return "4–5";
+  if (quantity <= 11) return "5–6";
+  return String(bulkDays);
 }
 export const MAX_FILE_SIZE = 50 * 1024 * 1024;
 export function validateFile(file: Pick<File, "size" | "type">) {

@@ -16,11 +16,13 @@ import { catalogQuery } from "@/lib/store/queries";
 import { metadata, whatsappUrl } from "@/lib/store/model";
 import workshop from "@/assets/workshop.asset.json";
 export const Route = createFileRoute("/")({
-  head: () =>
-    metadata(
+  head: () => {
+    const tags = metadata(
       "Custom Apparel & Merchandise",
       "Schizo ScreenPrinting — kaos sablon DTF, topi, dan merchandise custom di Grobogan. Wujudkan ide dengan karakter.",
-    ),
+    );
+    return { meta: [...tags.meta, { property: "og:image", content: workshop.url }, { name: "twitter:image", content: workshop.url }] };
+  },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   component: Index,
 });

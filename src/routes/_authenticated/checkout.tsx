@@ -42,7 +42,9 @@ function Checkout() {
   for (const line of cart) {
     if (line.products) {
       try {
-        const calc = calculate(line.products, line.quantity, line.variant_index);
+        const specs = line.specs;
+        const size = specs && typeof specs === "object" && !Array.isArray(specs) && typeof specs["size"] === "string" ? specs["size"] : "L";
+        const calc = calculate(line.products, line.quantity, line.variant_index, size);
         subtotal += calc.subtotal;
         extras += calc.extras;
       } catch {

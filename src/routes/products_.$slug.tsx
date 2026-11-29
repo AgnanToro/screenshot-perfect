@@ -17,7 +17,7 @@ import { FilePicker } from "@/components/store/file-picker";
 import { useStoreAuth } from "@/components/store/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { catalogQuery } from "@/lib/store/queries";
-import { metadata, rupiah, calculate, variantsOf, whatsappUrl } from "@/lib/store/model";
+import { metadata, rupiah, calculate, variantsOf, whatsappUrl, unitPrice, productionEstimate } from "@/lib/store/model";
 import { uploadOrderFile } from "@/lib/store/upload.functions";
 export const Route = createFileRoute("/products_/$slug")({
   loader: async ({ context }) => {
@@ -25,7 +25,8 @@ export const Route = createFileRoute("/products_/$slug")({
   },
   head: ({ loaderData, params }) => {
     const p = loaderData?.products.find((p) => p.slug === params.slug);
-    return metadata(p?.name ?? "Produk", p?.description ?? "Produk custom Schizo ScreenPrinting.");
+    const tags = metadata(p?.name ?? "Produk", p?.description ?? "Produk custom Schizo ScreenPrinting.");
+    return { meta: [...tags.meta, ...(p?.image_url.startsWith("https://") ? [{ property: "og:image", content: p.image_url }, { name: "twitter:image", content: p.image_url }] : [])] };
   },
   component: ProductDetail,
 });
@@ -57,10 +58,10 @@ function ProductDetail() {
   const variants = variantsOf(product.variants);
   const quote =
     product.price === null ||
-    (product.kind === "shirt" && (["XXL", "XXXL"].includes(size) || print !== "DTF"));
+    (product.kind === "shirt" && print !== "DTF");
   let total = { subtotal: 0, extras: 0, total: 0 };
   try {
-    total = calculate(product, qty, index);
+    total = calculate(product, qty, index, size);
   } catch {
     /* invalid quantities are handled on submit */
   }
@@ -68,7 +69,7 @@ function ProductDetail() {
     if (!product || !user) return;
     setBusy(true);
     try {
-      calculate(product, qty, index);
+      calculate(product, qty, index, size);
       let path: string | null = null;
       if (file) {
         const form = new FormData();
@@ -118,7 +119,7 @@ function ProductDetail() {
                 <ShieldCheck className="size-4" />
                 Custom sesuai desainmu
               </span>
-              <span>Estimasi {product.days} hari</span>
+              <span>Estimasi {productionEstimate(qty, product.days)} hari</span>
             </div>
             <p className="helper">Foto merupakan ilustrasi desain custom.</p>
           </div>
@@ -127,9 +128,10 @@ function ProductDetail() {
             <h1 className="detail-title display">{product.name.toUpperCase()}</h1>
             <p className="detail-description">{product.description}</p>
             <div className="detail-price">
-              {product.price === null ? "Minta penawaran" : rupiah(product.price)}
+              {product.price === null ? "Minta penawaran" : rupiah(unitPrice(product, qty))}
               {product.price !== null && <small> / pcs · Min. {product.minimum} pcs</small>}
             </div>
+            {product.wholesale_price !== null && <p className="helper mb-5">Satuan (1–11 pcs): {rupiah(product.price ?? 0)}/pcs · Grosir (12+ pcs): {rupiah(product.wholesale_price)}/pcs</p>}
             {product.price !== null && (
               <>
                 {product.kind === "shirt" && (
@@ -151,6 +153,7 @@ function ProductDetail() {
                           </Button>
                         ))}
                       </div>
+                      <p className="helper">S / M / L / XL tanpa tambahan · XXL / XXXL +{rupiah(product.size_extra)}/pcs</p>
                     </div>
                     <div className="field-grid">
                       <div className="field-group">
@@ -310,7 +313,7 @@ function ProductDetail() {
                 <div className="summary">
                   <div className="summary-row">
                     <span>
-                      {rupiah(product.price ?? 0)} × {qty} pcs
+                      {rupiah(unitPrice(product, qty))} × {qty} pcs
                     </span>
                     <span>{rupiah(total.subtotal)}</span>
                   </div>
@@ -323,6 +326,7 @@ function ProductDetail() {
                     <span>{rupiah(total.total)}</span>
                   </div>
                   <p className="helper mb-5">Belum termasuk ongkir. Ambil di workshop gratis.</p>
+                  <p className="helper">Estimasi {productionEstimate(qty, product.days)} hari; menyesuaikan kesulitan desain dan antrean produksi.</p>
                 </div>
                 {!user ? (
                   <Button asChild size="lg" className="w-full">

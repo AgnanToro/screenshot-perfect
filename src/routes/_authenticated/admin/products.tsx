@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-
 import { useState, type FormEvent } from "react";
 import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { AdminNav } from "@/components/store/dashboard-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,8 @@ type Form = {
   kind: string;
   description: string;
   price: string;
+  wholesale_price: string;
+  size_extra: number;
   minimum: number;
   days: number;
   image_url: string;
@@ -46,6 +49,8 @@ const empty: Form = {
   kind: "shirt",
   description: "",
   price: "",
+  wholesale_price: "",
+  size_extra: 0,
   minimum: 12,
   days: 7,
   image_url: "",
@@ -61,6 +66,7 @@ function Products() {
     setForm({
       ...p,
       price: p.price === null ? "" : String(p.price),
+      wholesale_price: p.wholesale_price === null ? "" : String(p.wholesale_price),
       variants: variantsOf(p.variants),
     });
   }
@@ -69,7 +75,22 @@ function Products() {
     if (!form) return;
     setBusy(true);
     const { id, ...values } = form;
-    const payload = { ...values, price: form.price === "" ? null : Number(form.price) };
+    const parsed = z.object({
+      name: z.string().trim().min(1).max(120), slug: z.string().regex(/^[a-z0-9-]{1,120}$/),
+      category: z.enum(["Kaos & Atasan", "Merchandise", "Outerwear & Tas", "Layanan"]),
+      kind: z.enum(["shirt", "cap", "mug", "other"]), description: z.string().max(5000),
+      price: z.number().int().nonnegative().nullable(), wholesale_price: z.number().int().nonnegative().nullable(),
+      size_extra: z.number().int().nonnegative(), minimum: z.number().int().min(1).max(10000),
+      days: z.number().int().min(1).max(365), active: z.boolean(),
+      image_url: z.union([z.literal(""), z.string().url().refine((v) => v.startsWith("https://"))]),
+      variants: z.array(z.object({ label: z.string().trim().min(1).max(120), price: z.number().int().nonnegative() })).max(50),
+    }).safeParse({ ...values, price: form.price === "" ? null : Number(form.price), wholesale_price: form.wholesale_price === "" ? null : Number(form.wholesale_price) });
+    if (!parsed.success) {
+      setBusy(false);
+      toast.error("Periksa nama, alamat produk, harga, jumlah, varian, dan foto (https).");
+      return;
+    }
+    const payload = parsed.data;
     const response = id
       ? await supabase.from("products").update(payload).eq("id", id)
       : await supabase.from("products").insert(payload);
@@ -185,7 +206,7 @@ function Products() {
               </div>
               <div className="field-group">
                 <label className="form-label" htmlFor="price">
-                  Harga dasar / pcs (Rp)
+                  Harga satuan / pcs (Rp, 1–11 pcs)
                 </label>
                 <input
                   id="price"
@@ -197,6 +218,14 @@ function Products() {
                 />
                 <p className="helper">Kosongkan untuk produk yang membutuhkan penawaran.</p>
               </div>
+              <div className="field-group">
+                <label className="form-label" htmlFor="wholesale-price">Harga grosir / pcs (Rp, mulai 12 pcs)</label>
+                <input id="wholesale-price" type="number" min={0} step={1} className="field" value={form.wholesale_price} onChange={(e) => setForm({ ...form, wholesale_price: e.target.value })} />
+              </div>
+              {form.kind === "shirt" && <div className="field-group">
+                <label className="form-label" htmlFor="size-extra">Tambahan XXL / XXXL per pcs (Rp)</label>
+                <input id="size-extra" type="number" min={0} step={1} required className="field" value={form.size_extra} onChange={(e) => setForm({ ...form, size_extra: Number(e.target.value) })} />
+              </div>}
               <div className="field-group">
                 <label className="form-label" htmlFor="minimum">
                   Minimum order
@@ -346,7 +375,7 @@ function Products() {
                     </div>
                   </td>
                   <td>{p.category}</td>
-                  <td>{p.price === null ? "Penawaran" : rupiah(p.price)}</td>
+                  <td>{p.price === null ? "Penawaran" : rupiah(p.price)}{p.wholesale_price !== null && <p className="helper">Grosir {rupiah(p.wholesale_price)}/pcs</p>}</td>
                   <td>{p.minimum}</td>
                   <td>{p.active ? "Ya" : "Tidak"}</td>
                   <td>
